@@ -11,7 +11,7 @@
 [![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 [![MapLibre GL JS 6](https://img.shields.io/badge/MapLibre_GL_JS-6-396CB2?logo=maplibre&logoColor=white)](https://maplibre.org/)
 [![Chart.js 4](https://img.shields.io/badge/Chart.js-4-FF6384?logo=chartdotjs&logoColor=white)](https://www.chartjs.org/)
-[![Lizenz: proprietär](https://img.shields.io/badge/Lizenz-propriet%C3%A4r-64748B)](#lizenz)
+[![Lizenz: privates Testen frei](https://img.shields.io/badge/Lizenz-privates_Testen_frei-64748B)](#lizenz)
 
 ### [▶ Live-Demo öffnen](https://wm87.github.io/sentinel/)
 
@@ -273,6 +273,8 @@ docs/             Bilder dieser Seite
 
 ## Pakete
 
+Für die geschäftliche Nutzung. Privates Testen ist kostenlos, siehe [Lizenz](#lizenz).
+
 |                                       | Basic         | Professional   | Enterprise    |
 | ------------------------------------- | :-----------: | :------------: | :-----------: |
 | **Preis**                             | 99 € / Monat  | 299 € / Monat  | auf Anfrage   |
@@ -289,7 +291,16 @@ Anfragen bitte als [Issue](https://github.com/wm87/sentinel/issues) stellen. Iss
 
 ## Lizenz
 
-© 2026 [wm87](https://github.com/wm87). Alle Rechte vorbehalten: Nutzung, Änderung und Weitergabe nur mit Vertrag. Maßgeblich ist der Text in [LICENSE.md](LICENSE.md).
+© 2026 [wm87](https://github.com/wm87). Eigene, nicht standardisierte Lizenz, alle weiteren Rechte vorbehalten:
+
+| Nutzung                                                              | Erlaubt      |
+| -------------------------------------------------------------------- | ------------ |
+| Live-Demo im Browser ausprobieren                                    | ja           |
+| Privat und nicht kommerziell testen, Quelltext ansehen und anpassen  | ja           |
+| Geschäftlich nutzen oder produktiv betreiben                         | nur mit Vertrag ([Pakete](#pakete)) |
+| Weitergeben, veröffentlichen oder für andere bereitstellen           | nur mit Vertrag |
+
+Maßgeblich ist der Text in [LICENSE.md](LICENSE.md).
 
 Für mitgelieferte und abgerufene Inhalte gelten eigene Bedingungen:
 
