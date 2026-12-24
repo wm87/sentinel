@@ -1,0 +1,5 @@
+# Einheitliche Zeilenenden im Repo, egal auf welchem System gearbeitet wird
+* text=auto
+*.jpg binary
+*.png binary
+*.webp binary

@@ -1,0 +1,19 @@
+# Abhängigkeiten und Build, entstehen durch npm install und npm run build
+node_modules/
+dist/
+
+# Lokale Sicherungen
+.backup/
+
+# Umgebungsvariablen und persönliche Einstellungen
+.env
+.env.*
+!.env.example
+*.local
+.claude/settings.local.json
+
+# Protokolle, Zwischenspeicher, Betriebssystem
+*.log
+__pycache__/
+.DS_Store
+Thumbs.db

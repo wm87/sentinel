@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://tile.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://www.gdacs.org; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="theme-color" content="#05030c" />
+  <meta name="description"
+    content="SENTINEL – Globales Echtzeit-Katastrophenüberwachungssystem für Erdbeben, Vulkane, Tsunamis, Wirbelstürme, Fluten und Waldbrände." />
+  <title>SENTINEL // Global Disaster Monitor</title>
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='6' fill='%2305030c'/%3E%3Ccircle cx='17' cy='17' r='14' fill='none' stroke='%23fcee0a' stroke-width='1.8'/%3E%3Ccircle cx='17' cy='17' r='9' fill='none' stroke='%23ff2a8a' stroke-width='1.2' opacity='0.75'/%3E%3Ccircle cx='17' cy='17' r='3.2' fill='%2300f0ff'/%3E%3C/svg%3E" />
+  <style>
+    html,
+    body {
+      background-color: #05030c;
+    }
+
+    body:not(.boot-ready) #app {
+      visibility: hidden;
+    }
+
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background-color: #05030c;
+    }
+  </style>
+</head>
+
+<body>
+  <svg hidden aria-hidden="true">
+    <symbol id="i-earthquake" viewBox="0 0 24 24"><path d="M2 12h4l2-6 4 13 3-10 2 3h5"/></symbol>
+    <symbol id="i-volcano" viewBox="0 0 24 24"><path d="M2 21 9 11h6l7 10z"/><path d="m9 11 1.5 3 1.5-2 1.5 2 1.5-3M12 8V3M8 7 6.5 4M16 7l1.5-3"/></symbol>
+    <symbol id="i-tsunami" viewBox="0 0 24 24"><path d="M2 17h3L11 6h8l-5 4 2 5h6"/><path d="M2 21h20"/></symbol>
+    <symbol id="i-hurricane" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path d="M21 4c-5-1-10 0-12.5 3S6 13.5 7.5 16M3 20c5 1 10 0 12.5-3S18 10.5 16.5 8"/></symbol>
+    <symbol id="i-flood" viewBox="0 0 24 24"><path d="m12 2 4.5 7-1.5 5H9L7.5 9z"/><path d="m2 19 3.3-2 3.3 2 3.4-2 3.3 2 3.3-2 3.4 2"/></symbol>
+    <symbol id="i-wildfire" viewBox="0 0 24 24"><path d="m13 2 1 5 4 3 1 5-3 6H8l-3-6 2-6 3 3z"/><path d="m12 21-2-3 2-4 2 4z"/></symbol>
+    <symbol id="i-storm" viewBox="0 0 24 24"><path d="M13 2 5 13h6l-2 9 10-13h-6l2-7z"/></symbol>
+    <symbol id="i-drought" viewBox="0 0 24 24"><path d="m12 7 3.5 1.5L17 12l-1.5 3.5L12 17l-3.5-1.5L7 12l1.5-3.5z"/><path d="M12 1.5V4M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></symbol>
+    <symbol id="i-other" viewBox="0 0 24 24"><path d="M12 3 22 20H2z"/><path d="M12 9v5M12 16.5v1"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10 17 5H8L4 9M4 3v6h6M4 14l3 5h9l4-4M20 21v-6h-6"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M3 21h18M5 17v-6M10 17V4M15 17V8M20 17v-4"/></symbol>
+    <symbol id="i-heat" viewBox="0 0 24 24"><path d="m12 2 10 10-10 10L2 12z"/><path d="m12 8 4 4-4 4-4-4z"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h18"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><path d="m12 2 7 3 3 7-3 7-7 3-7-3-3-7 3-7z"/><path d="M12 2C7 7 7 17 12 22M12 2c5 5 5 15 0 20M2 12h20"/></symbol>
+    <symbol id="i-cluster" viewBox="0 0 24 24"><path d="m12 2 5 3v5l-5 3-5-3V5zM2 17l4-2 4 2v3l-4 2-4-2zM14 17l4-2 4 2v3l-4 2-4-2z"/></symbol>
+    <symbol id="i-plates" viewBox="0 0 24 24"><path d="m2 8 7-4 3 5 5-2 5 3M2 17l6-3 4 4 5-3 5 2"/></symbol>
+    <symbol id="i-label" viewBox="0 0 24 24"><path d="M3 5h11l7 7-7 7H3z"/><path d="M7 12h1"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M3 12h18"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h2M9 6h12M3 12h2M9 12h12M3 18h2M9 18h12"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1.5V7M12 17v5.5M1.5 12H7M17 12h5.5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3 11 13M18 14v7H3V6h7"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 3v6h6M4 9l4-4h8l4 4v6l-4 5H8l-3-3"/></symbol>
+  </svg>
+
+  <div id="loading-overlay" role="status" aria-live="polite" aria-busy="true">
+    <div class="hud-corners"><i></i><i></i><i></i><i></i></div>
+    <div class="intro-box">
+      <div class="intro-kicker">SYS.BOOT // NEURAL GRID</div>
+      <div class="intro-title" data-text="SENTINEL">SENTINEL</div>
+      <div class="intro-sub">GLOBAL DISASTER MONITORING SYSTEM</div>
+      <div id="intro-status" class="intro-status">INITIALISIERUNG...</div>
+      <div id="loader-track" class="loader-track" role="progressbar" aria-label="Ladefortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="loader-bar" class="loader-bar-fill"></div>
+      </div>
+      <div id="loader-percent" class="loader-percent">0%</div>
+    </div>
+  </div>
+
+  <div id="app">
+    <header id="topbar">
+      <button type="button" class="ctrl-btn" id="btn-menu" data-i18n-label="btn_menu" aria-controls="sidebar"
+        aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg></button>
+      <div id="logo-block">
+        <div id="logo-icon" aria-hidden="true">
+          <svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2h10l10 10v10L22 32H12L2 22V12z" />
+            <path d="M17 1v9M17 24v9M1 17h9M24 17h9" />
+            <path d="m17 13 4 4-4 4-4-4z" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <div id="logo-text" data-text="SENTINEL">SENTINEL</div>
+          <div id="logo-sub" data-i18n="subtitle">Globales Katastrophenüberwachungssystem</div>
+        </div>
+      </div>
+
+      <div class="topbar-divider" aria-hidden="true"></div>
+
+      <nav id="topbar-stats" aria-label="Ereignis-Kategorien">
+        <button type="button" class="stat-pill" data-focus-type="earthquake">
+          <svg class="icon" aria-hidden="true"><use href="#i-earthquake" /></svg>
+          <span class="pill-count">—</span>
+          <span class="pill-label" data-i18n="pill_quake">Beben</span>
+        </button>
+        <button type="button" class="stat-pill" data-focus-type="volcano">
+          <svg class="icon" aria-hidden="true"><use href="#i-volcano" /></svg>
+          <span class="pill-count">—</span>
+          <span class="pill-label" data-i18n="pill_volcano">Vulkane</span>
+        </button>
+        <button type="button" class="stat-pill" data-focus-type="tsunami">
+          <svg class="icon" aria-hidden="true"><use href="#i-tsunami" /></svg>
+          <span class="pill-count">—</span>
+          <span class="pill-label" data-i18n="pill_tsunami">Tsunamis</span>
+        </button>
+        <button type="button" class="stat-pill" data-focus-type="hurricane">
+          <svg class="icon" aria-hidden="true"><use href="#i-hurricane" /></svg>
+          <span class="pill-count">—</span>
+          <span class="pill-label" data-i18n="pill_hurr">Hurrik.</span>
+        </button>
+        <button type="button" class="stat-pill" data-focus-type="flood">
+          <svg class="icon" aria-hidden="true"><use href="#i-flood" /></svg>
+          <span class="pill-count">—</span>
+          <span class="pill-label" data-i18n="pill_flood">Fluten</span>
+        </button>
+        <button type="button" class="stat-pill" data-focus-type="wildfire">
+          <svg class="icon" aria-hidden="true"><use href="#i-wildfire" /></svg>
+          <span class="pill-count">—</span>
+          <span class="pill-label" data-i18n="pill_fire">Feuer</span>
+        </button>
+      </nav>
+
+      <div id="topbar-controls">
+        <div id="threat-block" data-i18n-title="threat_help">
+          <span id="threat-label" data-i18n="threat">BEDROHUNG</span>
+          <span id="threat-value" aria-live="polite">—</span>
+        </div>
+        <button type="button" class="ctrl-btn" id="btn-refresh" data-i18n-label="btn_refresh" data-key="R">
+          <svg class="icon" aria-hidden="true"><use href="#i-refresh" /></svg><span class="btn-label" data-i18n="btn_refresh">AKTUALISIEREN</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="btn-stats" data-i18n-label="btn_stats" data-key="S">
+          <svg class="icon" aria-hidden="true"><use href="#i-stats" /></svg><span class="btn-label" data-i18n="btn_stats">STATISTIK</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="btn-heatmap" data-i18n-label="btn_heatmap" data-key="H">
+          <svg class="icon" aria-hidden="true"><use href="#i-heat" /></svg><span class="btn-label" data-i18n="btn_heatmap">HEATMAP</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="btn-export" data-i18n-label="btn_export" data-key="E">
+          <svg class="icon" aria-hidden="true"><use href="#i-export" /></svg><span class="btn-label" data-i18n="btn_export">EXPORT</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="lang-toggle" data-i18n-label="lang_switch" data-key="L">DE / EN</button>
+      </div>
+
+      <div id="status-block" data-state="loading" aria-live="polite">
+        <span id="status-led" aria-hidden="true"></span>
+        <span id="status-text">LÄDT</span>
+      </div>
+      <time id="clock" datetime="">--:--:--</time>
+    </header>
+
+    <div id="drawer-backdrop"></div>
+
+    <aside id="sidebar" aria-label="Filter und Systemsteuerung">
+      <div id="drawer-head">
+        <!-- Auf schmalen Bildschirmen ist in der Kopfzeile kein Platz für diese beiden. -->
+        <button type="button" class="ctrl-btn drawer-action" id="btn-refresh-drawer"><svg class="icon" aria-hidden="true"><use href="#i-refresh" /></svg><span data-i18n="btn_refresh">AKTUALISIEREN</span></button>
+        <button type="button" class="ctrl-btn drawer-action" id="btn-export-drawer"><svg class="icon" aria-hidden="true"><use href="#i-export" /></svg><span data-i18n="btn_export">EXPORT</span></button>
+        <button type="button" class="ctrl-btn" id="btn-close-sidebar" data-i18n-label="btn_close"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <section class="panel-section" data-panel="search">
+        <button type="button" class="panel-header" aria-expanded="true">
+          <span class="tag" data-i18n="sec_search">SUCHE</span>
+          <svg class="icon panel-toggle" aria-hidden="true"><use href="#i-chevron" /></svg>
+        </button>
+        <div class="panel-content">
+          <label for="search-box" class="sr-only" data-i18n="sec_search">SUCHE</label>
+          <input type="search" id="search-box" data-i18n-placeholder="search_ph" autocomplete="off" />
+        </div>
+      </section>
+
+      <section class="panel-section" data-panel="types">
+        <button type="button" class="panel-header" aria-expanded="true">
+          <span class="tag" data-i18n="sec_types">EREIGNISTYPEN</span>
+          <svg class="icon panel-toggle" aria-hidden="true"><use href="#i-chevron" /></svg>
+        </button>
+        <div class="panel-content">
+          <div class="filter-list" id="filter-list"></div>
+          <div class="panel-actions-row">
+            <button type="button" class="ctrl-btn" id="btn-types-all" data-i18n="all_types">ALLE</button>
+            <button type="button" class="ctrl-btn" id="btn-types-none" data-i18n="no_types">KEINE</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section" data-panel="filter">
+        <button type="button" class="panel-header" aria-expanded="true">
+          <span class="tag" data-i18n="sec_filter">FILTER & ZEITRAUM</span>
+          <svg class="icon panel-toggle" aria-hidden="true"><use href="#i-chevron" /></svg>
+        </button>
+        <div class="panel-content">
+          <div class="slider-row">
+            <label for="mag-slider" class="slider-label" data-i18n="mag_short">Mag.</label>
+            <input type="range" id="mag-slider" min="0" max="8.5" step="0.5" value="0" />
+            <span class="slider-val" id="mag-val">0.0</span>
+          </div>
+          <div class="slider-row">
+            <label for="days-slider" class="slider-label" data-i18n="days_short">Tage</label>
+            <input type="range" id="days-slider" min="1" max="30" step="1" value="7" />
+            <span class="slider-val" id="days-val">7</span>
+          </div>
+          <p id="month-note" class="panel-note" data-i18n="month_note" hidden></p>
+          <div class="panel-actions-row">
+            <button type="button" class="ctrl-btn danger" id="btn-reset"><svg class="icon" aria-hidden="true"><use href="#i-reset" /></svg><span data-i18n="reset">FILTER ZURÜCKSETZEN</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section" data-panel="alerts">
+        <button type="button" class="panel-header" aria-expanded="true">
+          <span class="tag" data-i18n="sec_alerts">AKTIVE WARNUNGEN</span>
+          <svg class="icon panel-toggle" aria-hidden="true"><use href="#i-chevron" /></svg>
+        </button>
+        <div class="panel-content">
+          <div id="alerts-list"></div>
+        </div>
+      </section>
+
+      <section class="panel-section" data-panel="stats">
+        <button type="button" class="panel-header" aria-expanded="true">
+          <span class="tag" data-i18n="sec_stats">STATISTIK</span>
+          <svg class="icon panel-toggle" aria-hidden="true"><use href="#i-chevron" /></svg>
+        </button>
+        <div class="panel-content">
+          <div class="mini-stats-grid">
+            <div class="mini-stat">
+              <div class="mini-stat-val" id="stat-total">—</div>
+              <div class="mini-stat-label" data-i18n="st_total">GESAMT</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-val is-critical" id="stat-critical">—</div>
+              <div class="mini-stat-label" data-i18n="st_crit">KRITISCH</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-val is-warning" id="stat-max-mag">—</div>
+              <div class="mini-stat-label" data-i18n="st_max">MAX. MAG.</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-val is-ok" id="stat-today">—</div>
+              <div class="mini-stat-label" data-i18n="st_today">HEUTE</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section" data-panel="layers">
+        <button type="button" class="panel-header" aria-expanded="true">
+          <span class="tag" data-i18n="sec_layers">KARTEN-LAYER</span>
+          <svg class="icon panel-toggle" aria-hidden="true"><use href="#i-chevron" /></svg>
+        </button>
+        <div class="panel-content">
+          <div class="layer-toggles">
+            <button type="button" class="layer-toggle" role="switch" data-layer="globe" aria-checked="true">
+              <span class="layer-name"><svg class="icon" aria-hidden="true"><use href="#i-globe" /></svg> <span data-i18n="ly_globe">Globus</span></span>
+              <span class="toggle-switch" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="layer-toggle" role="switch" data-layer="clustering" aria-checked="true">
+              <span class="layer-name"><svg class="icon" aria-hidden="true"><use href="#i-cluster" /></svg> <span data-i18n="ly_cluster">Marker-Clustering</span></span>
+              <span class="toggle-switch" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="layer-toggle" role="switch" data-layer="heatmap" aria-checked="false">
+              <span class="layer-name"><svg class="icon" aria-hidden="true"><use href="#i-heat" /></svg> <span data-i18n="ly_heat">Heatmap</span></span>
+              <span class="toggle-switch" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="layer-toggle" role="switch" data-layer="plates" aria-checked="false">
+              <span class="layer-name"><svg class="icon" aria-hidden="true"><use href="#i-plates" /></svg> <span data-i18n="ly_plates">Tektonische
+                  Platten</span></span>
+              <span class="toggle-switch" aria-hidden="true"></span>
+            </button>
+            <div class="layer-key" id="plates-key" hidden>
+              <span><i class="key-line" aria-hidden="true"></i> <span data-i18n="plate_boundary">Plattengrenze</span></span>
+              <span><i class="key-line is-subduction" aria-hidden="true"></i> <span
+                  data-i18n="plate_subduction">Subduktionszone</span></span>
+            </div>
+            <button type="button" class="layer-toggle" role="switch" data-layer="labels" aria-checked="true">
+              <span class="layer-name"><svg class="icon" aria-hidden="true"><use href="#i-label" /></svg> <span data-i18n="ly_labels">Ereignis-Labels</span></span>
+              <span class="toggle-switch" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="layer-toggle" role="switch" id="btn-fx" aria-checked="true">
+              <span class="layer-name"><svg class="icon" aria-hidden="true"><use href="#i-scan" /></svg> <span data-i18n="ly_fx">Neon-Animationen</span></span>
+              <span class="toggle-switch" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section" data-panel="auto">
+        <button type="button" class="panel-header" aria-expanded="true">
+          <span class="tag" data-i18n="sec_auto">AUTO-AKTUALISIERUNG</span>
+          <svg class="icon panel-toggle" aria-hidden="true"><use href="#i-chevron" /></svg>
+        </button>
+        <div class="panel-content">
+          <div class="slider-row">
+            <label for="refresh-slider" class="slider-label" data-i18n="min_short">Min.</label>
+            <input type="range" id="refresh-slider" min="1" max="30" step="1" value="5" />
+            <span class="slider-val" id="refresh-val">5</span>
+          </div>
+          <div class="panel-actions-row">
+            <button type="button" class="ctrl-btn" id="btn-autorefresh"></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section" data-panel="sources">
+        <button type="button" class="panel-header" aria-expanded="true">
+          <span class="tag" data-i18n="sec_sources">DATENQUELLEN</span>
+          <svg class="icon panel-toggle" aria-hidden="true"><use href="#i-chevron" /></svg>
+        </button>
+        <div class="panel-content">
+          <ul class="source-list">
+            <li class="source-item">
+              <span class="source-led" id="src-usgs-led" aria-hidden="true"></span>
+              <span>USGS Earthquake Feed</span>
+            </li>
+            <li class="source-item">
+              <span class="source-led" id="src-eonet-led" aria-hidden="true"></span>
+              <span>NASA EONET Events</span>
+            </li>
+            <li class="source-item">
+              <span class="source-led" id="src-gdacs-led" aria-hidden="true"></span>
+              <span>GDACS Alerts</span>
+            </li>
+          </ul>
+          <div id="last-update" class="last-update-label"></div>
+        </div>
+      </section>
+    </aside>
+
+    <main id="map-container" aria-label="Weltkarte der Katastrophenereignisse">
+      <div id="map-space" aria-hidden="true">
+        <div id="globe-halo"></div>
+      </div>
+      <div id="map"></div>
+      <div id="map-hud" aria-hidden="true">
+        <div class="hud-beam"></div>
+        <div class="hud-corners"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div id="map-info-bar" aria-live="polite"></div>
+      <div id="map-coords" aria-live="off">LAT: — / LNG: —</div>
+    </main>
+
+    <aside id="detail-panel" aria-label="Ereignis-Details">
+      <div id="detail-header">
+        <span class="tag is-cyan" data-i18n="detail_title">EREIGNIS-DETAILS</span>
+        <button type="button" class="ctrl-btn ctrl-btn-xs" id="btn-clear-detail"
+          data-i18n-label="btn_close"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <div id="detail-content">
+        <div id="detail-empty">
+          <div class="radar" aria-hidden="true"></div>
+          <div id="detail-empty-text" data-i18n="detail_empty"></div>
+        </div>
+        <div id="detail-event" hidden></div>
+      </div>
+    </aside>
+
+    <section id="ticker-bar" aria-label="Live-Ereignis-Feed">
+      <div id="ticker-header">
+        <span class="tag is-pink" id="ticker-title" data-i18n="ticker_title">LIVE-EREIGNIS-FEED</span>
+        <span id="ticker-live">LIVE</span>
+        <span class="spacer"></span>
+        <button type="button" class="ctrl-btn ctrl-btn-xs" id="btn-ticker-mode" aria-controls="timeline-list-wrap"></button>
+      </div>
+      <div id="ticker-scroll-area">
+        <div id="ticker-track"></div>
+      </div>
+      <div id="timeline-list-wrap" hidden></div>
+    </section>
+  </div>
+
+  <dialog id="stats-modal" closedby="any" aria-labelledby="stats-modal-title">
+    <div id="stats-modal-header">
+      <h1 class="tag" id="stats-modal-title" data-i18n="stats_modal_title">GLOBALE STATISTIKEN</h1>
+      <button type="button" class="ctrl-btn" id="stats-modal-close" data-i18n-label="btn_close" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+    </div>
+    <div id="stats-modal-body">
+      <section class="chart-card">
+        <h2 class="chart-card-title" data-i18n="ch_type"></h2>
+        <div class="chart-box"><canvas id="chart-type"></canvas></div>
+      </section>
+      <section class="chart-card">
+        <h2 class="chart-card-title" data-i18n="ch_reg"></h2>
+        <div class="chart-box"><canvas id="chart-region"></canvas></div>
+        <p class="chart-note" data-i18n="ch_note"></p>
+      </section>
+      <section class="chart-card">
+        <h2 class="chart-card-title" data-i18n="ch_mag"></h2>
+        <div class="chart-box"><canvas id="chart-mag"></canvas></div>
+      </section>
+      <section class="chart-card">
+        <h2 class="chart-card-title" data-i18n="ch_time"></h2>
+        <div class="chart-box"><canvas id="chart-time"></canvas></div>
+        <p class="chart-note" id="chart-time-note" data-i18n="ch_time_note" hidden></p>
+      </section>
+    </div>
+  </dialog>
+
+  <div id="toast-container" popover="manual" role="region" data-i18n-label="notifications" aria-live="polite"></div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>
